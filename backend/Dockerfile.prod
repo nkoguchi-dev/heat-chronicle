@@ -5,9 +5,15 @@ FROM public.ecr.aws/lambda/python:3.15@sha256:9ccea91653eed7f28f53c6653ad8398b20
 
 # AL2023 base images can lag published security fixes. Refresh packages at build
 # time; record the resulting immutable application digest after every rebuild.
-RUN dnf upgrade --refresh --releasever=latest -y && dnf clean all
+RUN dnf upgrade --refresh --releasever=latest -y \
+    && dnf install -y libxml2 libxslt \
+    && dnf clean all
 
 FROM base AS builder
+
+# lxml 6.2.1 ships as source for Python 3.15; keep headers and compiler
+# in this stage, while the runtime inherits only its shared libraries.
+RUN dnf install -y gcc libxml2-devel libxslt-devel && dnf clean all
 
 WORKDIR /app
 
