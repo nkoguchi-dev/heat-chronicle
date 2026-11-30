@@ -15,10 +15,11 @@ npmも残る全packageのversion/resolved/integrityを維持し、不要な217 l
 
 ## 公開しない内容と運用境界
 
-非公開Git履歴、実環境の監査・検証証跡、実通知先、個人用の本番SOPS入力は移植しません。
-既存の公開AWS暗号文も最新運用入力として誤使用しないよう追跡対象から外します。
+非公開Git履歴、実環境の監査・検証証跡、実通知先の平文は移植しません。
+統合当時は本番SOPS入力を移植せず、既存の公開AWS暗号文も追跡対象から外しました。
+2026-11-30に本人が復元した入力を検証し、[Issue #311](https://github.com/nkoguchi-dev/heat-chronicle/issues/311)で、prod rootの`terraform.tfvars.enc`をSOPS暗号化してGit管理する方針へ変更しました。privateリポジトリを本番入力の保管先にしません。
 過去に公開済みの履歴は書き換えません。
-本番入力は所有者が非公開領域で維持し、[実行手順](../infrastructure/docs/sops-encryption-guide.md)のHEAT_PROD_TFVARSで指定します。
+本番操作にはcheckoutした暗号化入力を使い、[実行手順](../infrastructure/docs/sops-encryption-guide.md)のHEAT_PROD_TFVARSで指定します。
 backend bucket/keyを維持し、同じ資源を複数のTerraform rootから適用しません。
 
 公開Actionsには検査summaryだけを保存し、未加工SAST結果・コンテナfindings/SBOMは公開artifactへ出しません。
