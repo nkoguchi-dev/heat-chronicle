@@ -76,7 +76,7 @@ Dependabot の更新対象と実行スケジュールは `.github/dependabot.yml
 
 ### 前提: SOPS + age のセットアップ
 
-`terraform.tfvars` は SOPS + age で暗号化します。AWS本番の入力は非公開領域で管理し、公開ツリーへ追加しません。GitHub rootの暗号化設定は既存の所有元で管理します。初回セットアップの詳細は [docs/sops-encryption-guide.md](./docs/sops-encryption-guide.md) を参照してください。
+`terraform.tfvars` は SOPS + age で暗号化します。AWS本番の入力は`infrastructure/aws/environments/prod/terraform.tfvars.enc`を正本としてSOPS暗号化し、Git管理します。平文とage秘密鍵はGit管理しません。GitHub rootの暗号化設定は既存の所有元で管理します。初回セットアップの詳細は [docs/sops-encryption-guide.md](./docs/sops-encryption-guide.md) を参照してください。
 
 ```bash
 # sops と age のインストール
@@ -93,8 +93,8 @@ export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
 
 ### AWS リソース（infrastructure/aws/environments/prod/）
 
-本番入力は所有者の非公開領域で管理します。公開リポジトリへ暗号文を追加しません。
-[SOPS入力と保存planの手順](./docs/sops-encryption-guide.md)に従い、最新の所有者入力を
+本番入力は同rootの`terraform.tfvars.enc`をSOPS暗号化してGit管理します。
+[SOPS入力と保存planの手順](./docs/sops-encryption-guide.md)に従い、checkoutした同ファイルの絶対パスを
 `HEAT_PROD_TFVARS`で指定してください。init時は既存backend bucket/keyを維持し、同じstateを複数rootで管理しません。
 本番applyやrelease/prodへの反映は通常PRの統合と分けて承認します。
 
