@@ -73,8 +73,10 @@ Applicationが必要とする外部I/Oは`application/<feature>/ports/outbound/`
 - Application の Python ファイルを `application/` 直下へ直接追加しない
 - 1つのユースケースにつき1つの UseCase クラスを作成し、異なるユースケースを1つのクラスに混在させない
 - UseCase クラスは `ListStationUseCase` のように操作名を含めて `UseCase` を接尾辞とし、ファイル名は `list_station_use_case.py` のように操作を表す snake_case とする
-- Presentation 層から呼び出せる公開メソッドは、1つの UseCase クラスにつき1つまでとする。条件分岐を含む同一ユースケースは、引数を受け取る単一の公開メソッドにまとめる
-- 複数の UseCase から呼び出される処理は `application/shared/` に Service クラスとして分離し、各 UseCase から呼び出す。Presentation 層から `application/shared/` を直接呼び出さない
+- UseCase クラスの公開業務メソッドは1つだけとする。生成・初期化用のコンストラクタは数えず、内部補助メソッドは非公開にする。条件分岐を含む同一ユースケースは、引数を受け取る単一の公開業務メソッドにまとめる
+- 本番コードで UseCase の公開業務メソッドを呼ぶのは、Inbound Port を介する Inbound Adapter だけとする。DIによる生成・注入と、テストでの検証呼び出しは業務呼び出しとは区別する。DIで業務処理を実行しない
+- UseCase から別の UseCase を呼ばない。具象クラスへの直接呼び出しだけでなく、Inbound Port、Service、コールバック等を介した間接呼び出しも禁止する
+- 複数の UseCase の共通処理は `application/shared/` の Service クラスへ分離し、各 UseCase から呼ぶ。Service から別の UseCase を呼ぶ迂回も禁止し、Inbound Adapter から Service を直接呼ばない。共通処理がない場合に未使用の Service を先行追加しない
 - UseCase または Service 内だけで使用する補助メソッドは `_` で始まる非公開メソッドにする
 
 ```text
@@ -94,6 +96,10 @@ application/
     ├── get_temperature_use_case.py
     └── fetch_month_use_case.py
 ```
+
+公開業務メソッドと実際の呼び出し元は、Portの型だけでなくDIの接続先・Service・コールバックまで追ってレビューします。
+`tests/test_layer_boundaries.py`は公開メソッドが2つ以上ある場合を検出しますが、0個を検出しません。
+`tests/layer_rules.py`はimport境界とDI外の具象生成を検査しますが、Application内のUseCase間呼び出しやPort・Service・コールバック越しの業務呼び出しを判定しません。これらの検査の成功だけで本規約への全件適合とは扱いません。
 
 ### Domain のファイル構成
 
