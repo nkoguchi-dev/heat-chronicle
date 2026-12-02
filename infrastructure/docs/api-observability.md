@@ -25,7 +25,7 @@ LambdaのErrorsだけではアプリ503を検出できず、HTTP側と別々に�
 専用CloudWatch Alarm → SNS → Lambda relay → Discord Incoming Webhookを使用します。
 SNSはSourceAccount/SourceArnを限定し、relayもtopic・許可alarmを検証します。
 mentionを無効にし、安全なalarm名・状態・時刻・長さを制限したreasonのみを送ります。
-Webhookは所有者の非公開SOPS入力からsensitive/ephemeralでSSM Standard SecureStringのvalue_woへ渡します。
+Webhookはprod rootでGit管理するSOPS暗号化入力からsensitive/ephemeralでSSM Standard SecureStringのvalue_woへ渡します。
 URL変更と同時にversionを増やし、通常value・output・環境変数へURLを出しません。
 relayは専用parameterだけをWithDecryptionで毎回取得し、SDK例外詳細やURLをログへ出しません。
 保存planのapplyにもplan時と同じephemeral入力を渡す必要があります。
