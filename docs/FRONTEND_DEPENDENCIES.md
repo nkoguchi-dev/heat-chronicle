@@ -38,14 +38,13 @@ Moderateを含む各指摘・依存経路・修正版を確認し、照会失敗
 例外やoverrideには理由・期限・解除条件を通常PRで記録します。
 公開側の既存依存更新を維持した上で未使用CLIを取り除きます。移植元のbuild同一性や過去の件数は、この統合後の成果物の検証結果として扱いません。
 
-## minimatchの限定override
+## minimatchの依存管理
 
-[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)の修正版は11.0.1以降です。
-ESLint、@eslint/config-array、typescript-eslintは修正版を通常解決するため、これらのoverrideは除去します。
-`eslint-plugin-jsx-a11y-x@0.2.0`だけは10系を要求するため、この親に限定して最新安定版11.0.9をoverrideします（Issue #294）。
-この開発用lint経路が使うMinimatchとminimatchのAPI互換性は実際のlint・型検査・テスト・buildで確認します。
+ESLint、@eslint/config-array、typescript-eslintはminimatch 11.0.10を通常解決します。
+`eslint-plugin-jsx-a11y-x@0.2.1`はminimatchを依存に持たないため、旧0.2.0向けの限定overrideと理由メタデータは不要です（Issue #319）。
+11.0.10は[GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w)の修正版です。
 アプリから直接利用せず、本番はdistだけを静的配信します。
-親が修正版を通常解決できるようになったらoverrideを除去し、fresh install・`npm ls`・全依存と`--omit=dev`のaudit・品質検査を再実行します。
+依存更新時はfresh install・`npm ls`・全依存と`--omit=dev`のaudit・lint・型検査・テスト・buildで、旧版残存と依存整合性を確認します。
 
 ## TypeScriptのcompilerとlint
 
