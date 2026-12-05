@@ -106,6 +106,40 @@ Inbound Portのメソッド名・同期／非同期・引数は現行Use Caseの
 `async fetch_month(station_id, year, month)`を契約とし、単純な入力は標準型の引数で受ける。
 複合入力が必要になるまではInput DTOを増やさない。OutputとPortを同じ契約モジュールに置き、Use Case具象のimportを不要にする。
 
+### UseCaseの業務呼び出しと共通処理
+
+- UseCaseクラスの公開業務メソッドは1つだけとし、生成・初期化用コンストラクタは数えない。内部補助メソッドは非公開にする。
+- 本番コードの業務呼び出しはInbound AdapterがInbound Portを介して行う。DIによる生成・注入とテストでの検証呼び出しは業務呼び出しから区別し、DIでは業務処理を実行しない。
+- UseCaseから別のUseCaseを呼ばない。具象クラスへの直接呼び出しだけでなく、Inbound Port・Service・コールバック等を介した間接呼び出しも禁止する。
+- 複数UseCaseの共通処理は`application/shared/`のServiceクラスへ分離し、各UseCaseから呼ぶ。Serviceから別のUseCaseを呼ぶ迂回とInbound AdapterからServiceを直接呼ぶ経路は禁止する。共通処理がなければ未使用Serviceを先行追加しない。
+
+Application内のimportが許可されることは、UseCase間の業務呼び出しを許可する意味ではない。
+Domainの純粋な共通規則やOutbound Portの共有は、それぞれの責務を維持する。共有しているという理由だけでApplication Serviceへ移さない。
+
+#### 既存実装の適合確認（#317）
+
+2026-12-03、`3eddbba`を基点として、`backend/app/`全体と`scripts/`・`tools/`の参照を調査した。
+以下は規約の追加そのものによる適合の主張ではなく、全4クラスの定義、Port、HTTP endpoint、DIの接続先を追った結果である。
+
+| UseCase | 唯一の公開業務メソッド / Inbound Port | 本番の業務呼び出し元（`presentation/api/`相対） |
+| --- | --- | --- |
+| `ListPrefectureUseCase` | `list_prefectures` / `ListPrefecturePort` | `prefectures/get_prefectures.py` |
+| `ListStationUseCase` | `list_stations` / `ListStationPort` | `stations/get_stations.py` |
+| `GetTemperatureUseCase` | `get_temperature_data` / `GetTemperaturePort` | `temperature/get_temperature.py` |
+| `FetchMonthUseCase` | `fetch_month`（async）/ `FetchMonthPort` | `temperature/fetch_month.py` |
+
+`di/container.py`は4クラスを生成し、Port型のproviderをPresentationの依存関数へ登録する。業務メソッドは実行しない。
+各UseCaseの依存はDomainとOutbound Portであり、別UseCase・Inbound Port実装の注入や呼び出しはない。
+`FetchMonthUseCase._refresh`と気温参照の`_build_date_range`・`_find_missing_months`は各操作内の非公開補助処理である。
+JMAのclient factoryと`before_attempt`コールバックはDIで`JmaClient`と`FetchGuard.before_attempt`へ接続され、UseCaseへ戻る経路はない。
+Applicationの`shared/`にはClockのOutbound Portだけがあり、Service経由の呼び出しはない。
+共通の地点確認や鮮度判定も確認したが、地点確認後の期間判定・各操作専用の失敗変換・取得保護は操作ごとに異なり、純粋な規則は既存Domainで共有されている。新たに切り出す共通のApplication処理は見つからなかった。
+全4クラスの既存不適合は見つからず、製品コードのリファクタリングと後続Sub-issueは不要と判断した。
+
+`tests/test_layer_boundaries.py`はUseCaseの公開メソッドが2つ以上の場合を検出するが、0個の場合は検出しない。
+`tests/layer_rules.py`は絶対・相対importの境界とDI外の具象生成を検査する。Application内のimportは許可されるため、UseCase間の呼び出し禁止は保証しない。
+いずれもPort・Service・コールバック経由の実行先を追う検査ではなく、DI内の業務実行も保証対象外である。呼び出し元の適合は実装レビューで確認し、自動検査の成功と区別する。新しい自動検査や検査除外は追加しない。
+
 ### 禁止依存と例外
 
 | import元 | 許可する内側の依存 | 禁止する依存 |

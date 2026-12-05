@@ -32,8 +32,12 @@ Codex による実装・レビューで使用します。
 - [ ] UseCase が機能単位のディレクトリに整理されているか
 - [ ] UseCase クラスが `ListStationUseCase`、ファイルが `list_station_use_case.py` のように操作名を含めて命名されているか
 - [ ] 1つの UseCase クラスが1つのユースケースの実行に集中しているか（HTTP 知識を持たない）
-- [ ] Presentation 層から呼び出せる公開メソッドが1つの UseCase クラスにつき1つ以下になっているか
-- [ ] 複数の UseCase から呼び出される処理が `application/shared/` の Service に分離され、Presentation 層から直接呼び出されていないか
+- [ ] UseCase クラスの公開業務メソッドが1つだけか（生成・初期化用コンストラクタを除き、内部補助メソッドは非公開か）
+- [ ] 本番コードの業務呼び出し元が Inbound Port を介する Inbound Adapter だけか。DIによる生成・注入、テストでの検証呼び出しと区別し、DIで業務処理を実行していないか
+- [ ] UseCase から別の UseCase を直接呼んでいないか。具象だけでなく、Inbound Port・Service・コールバック等を介した間接呼び出しも、DIの接続先まで追って確認したか
+- [ ] 複数の UseCase の共通処理が `application/shared/` の Service クラスへ分離され、各 UseCase から呼ばれているか。Inbound Adapter から直接呼ばず、Service 経由で別の UseCase を呼んでいないか
+- [ ] 共通処理がない場合に未使用の Service を先行追加していないか
+- [ ] 自動検査の限界を踏まえて全UseCaseの公開業務メソッドと呼び出し元を確認し、対象・結果・既存差分・必要なら後続の担当Sub-issueを記録したか（公開メソッド0個、Application内のUseCase間呼び出し、Port・Service・コールバック経由は既存検査で保証されない）
 - [ ] 複数の責務を 1 つの UseCase または Service に詰め込んでいないか
 - [ ] 補助的なロジックはプライベートメソッド（`_` プレフィックス）になっているか
 
