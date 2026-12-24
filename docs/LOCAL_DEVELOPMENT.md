@@ -7,7 +7,7 @@ Issue #138の技術契約です。#161は契約、#162はMakefileとプロセス
 
 ## targetと正規コマンド
 
-rootでGNU Make、Docker Compose、uv 0.12.0、Node.js 26.13.1以上の26系とnpmを使います。Pythonはbackend/.python-versionの3.15.2をuvが選択します。OSのツール導入は行いません。
+rootでGNU Make、Docker Compose、uv 0.12.0、Node.js 26.13.1以上の26系とnpmを使います。Pythonは `backend/.python-version` で3.15系を指定し、`requires-python` で3.15.2以上を要求します。既存の仮想環境は条件を満たす限り、同じパッチ版を使い続けられます。OSのツール導入は行いません。
 
 | target | 委譲先と成功条件 | 失敗・停止後の状態 |
 | --- | --- | --- |
