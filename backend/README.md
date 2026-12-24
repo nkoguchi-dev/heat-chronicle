@@ -104,7 +104,7 @@ uv run --locked mypy .
 uv run --locked pytest tests/
 ```
 
-.python-versionは3.15.2を選択します。対応範囲は>=3.15.2,<3.16です。runtime依存とdev groupは標準pyproject、解決版はuv.lockが正本です。
+`.python-version` は3.15系を選択し、パッチ版は固定しません。対応範囲は>=3.15.2,<3.16です。runtime依存とdev groupは標準pyproject、解決版はuv.lockが正本です。
 ホスト・CI・両imageは標準metadataとuv.lockを使用し、Poetry互換資源はありません。
 既存ローカルDBのデータは変更しません。
 
@@ -154,6 +154,6 @@ rootで`sh tools/run-backend-development-smoke.sh`を実行すると、専用の
 
 ## CIと依存更新
 
-品質確認は[ローカル検証](../docs/LOCAL_DEVELOPMENT.md#品質workflowを置き換えるローカル検証)に従い、Python 3.15.2とlocked依存で実行します。
+品質確認は[ローカル検証](../docs/LOCAL_DEVELOPMENT.md#品質workflowを置き換えるローカル検証)に従い、Python 3.15系（3.15.2以上）とlocked依存で実行します。
 Lambda imageは既存Container Securityでbuild・隔離handler・脆弱性/秘密検査を継続します。
 Dependabotによるuv依存とimage digestの更新を維持します。候補buildを本番配備と扱いません。
